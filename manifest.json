@@ -1,0 +1,10 @@
+{
+  "name": "Tiệm Gia Dụng Nhà Mình",
+  "short_name": "Gia Dụng",
+  "description": "Tra giá đồ gia dụng và tính tiền nhanh cho gia đình",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8f5f0",
+  "theme_color": "#b4532a",
+  "lang": "vi"
+}

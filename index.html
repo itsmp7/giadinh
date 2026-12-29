@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tiệm Gia Dụng Nhà Mình — Tra giá &amp; Tính tiền</title>
+  <meta name="description" content="Trang web tra cứu giá đồ gia dụng có hình ảnh minh họa, tính tiền nhanh và đồng bộ nhiều điện thoại/máy tính cho gia đình." />
+  <meta name="theme-color" content="#b4532a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Gia Dụng" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f8f5f0;
+      --surface: #ffffff;
+      --surface-soft: #f2ede5;
+      --text: #221e1a;
+      --muted: #6e6459;
+      --border: #e6dfd5;
+      --primary: #b4532a;
+      --primary-hover: #98421f;
+      --primary-fg: #ffffff;
+      --secondary: #efe9df;
+      --secondary-fg: #3b332b;
+      --success: #256f4d;
+      --warning: #b47319;
+      --error: #b9382c;
+      --shadow: 0 2px 10px rgba(34, 30, 26, 0.05);
+      --shadow-lg: 0 12px 32px rgba(34, 30, 26, 0.14);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #171411;
+      --surface: #211d19;
+      --surface-soft: #2a241f;
+      --text: #f3eee8;
+      --muted: #a69a8d;
+      --border: #362f28;
+      --primary: #d9784d;
+      --primary-hover: #e5885e;
+      --primary-fg: #18120e;
+      --secondary: #2d2721;
+      --secondary-fg: #ebe3d9;
+      --success: #4eb884;
+      --warning: #e0a64b;
+      --error: #ef6b5e;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 14px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Layout */
+    .shell { max-width: 1260px; margin: 0 auto; padding: 16px 14px 104px; }
+    @media (min-width: 640px) { .shell { padding: 22px 24px 108px; } }
+    @media (min-width: 1024px) { .shell { padding: 24px 28px 36px; } }
+
+    /* Header */
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    @media (min-width: 640px) { .brand h1 { font-size: 19px; } }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    /* Sync badge button */
+    .sync-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .sync-btn:hover { background: var(--surface-soft); }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .sync-dot.ok { background: var(--success); }
+    .sync-dot.syncing { background: var(--warning); animation: pulse 1s infinite; }
+    .sync-dot.err { background: var(--error); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: var(--secondary-fg); border-color: transparent; }
+    .btn-secondary:hover { opacity: 0.9; background: var(--secondary); }
+    .btn-danger-outline { color: var(--error); border-color: var(--error); background: transparent; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .icon-btn {
+      width: 30px; height: 30px; padding: 0; border: none; border-radius: 8px;
+      background: transparent; color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface-soft); color: var(--text); }
+    .icon-btn.danger:hover { color: var(--error); }
+
+    /* Dropdown */
+    .menu-wrap { position: relative; }
+    .dropdown {
+      position: absolute; right: 0; top: calc(100% + 8px); width: 235px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: var(--shadow-lg); padding: 6px 0; z-index: 40; animation: fadeUp 0.16s ease-out;
+    }
+    .dropdown button {
+      width: 100%; border: none; background: transparent; padding: 9px 14px;
+      font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 9px;
+      cursor: pointer; text-align: left;
+    }
+    .dropdown button:hover { background: var(--surface-soft); }
+    .dropdown .divider { height: 1px; background: var(--border); margin: 5px 0; }
+    .dropdown .text-danger { color: var(--error); }
+
+    /* Main Layout */
+    .main { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+    @media (min-width: 1024px) { .main { flex-direction: row; } }
+    .catalog-col { width: 100%; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+    .bill-col { display: none; width: 380px; flex-shrink: 0; position: sticky; top: 18px; }
+    @media (min-width: 1024px) { .bill-col { display: block; } }
+
+    /* Search & Controls */
+    .toolbar { display: flex; flex-direction: column; gap: 10px; }
+    @media (min-width: 640px) { .toolbar { flex-direction: row; align-items: center; } }
+    .search-box { position: relative; flex: 1; min-width: 0; }
+    .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .input, .select {
+      width: 100%; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 14px; outline: none; transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .input::placeholder { color: var(--muted); opacity: 0.78; }
+    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(180, 83, 42, 0.12); }
+    .search-box .input { padding-left: 40px; padding-right: 36px; }
+    .search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+    .toolbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .select { width: auto; font-size: 12px; font-weight: 500; padding: 10px 12px; cursor: pointer; }
+    .view-toggle {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 3px;
+    }
+    .view-toggle button {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 8px; border-radius: 8px; display: inline-flex; cursor: pointer;
+    }
+    .view-toggle button.active { background: var(--secondary); color: var(--secondary-fg); }
+
+    /* Categories */
+    .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.14s ease;
+    }
+    .cat-pill:hover { color: var(--text); border-color: var(--muted); }
+    .cat-pill.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); padding: 0 2px; }
+    kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); }
+
+    /* Cards & Product Thumbnails */
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      box-shadow: var(--shadow); transition: border-color 0.15s ease;
+    }
+    .card:hover, .card.in-bill { border-color: var(--primary); }
+    .card-top { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .thumb-wrap {
+      width: 62px; height: 62px; border-radius: 12px; overflow: hidden;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      color: var(--secondary-fg); padding: 0; cursor: default;
+    }
+    .thumb-wrap.clickable { cursor: zoom-in; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-sm {
+      width: 40px; height: 40px; border-radius: 9px; overflow: hidden;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      color: var(--secondary-fg); padding: 0; cursor: default;
+    }
+    .thumb-sm.clickable { cursor: zoom-in; }
+    .thumb-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-xs {
+      width: 34px; height: 34px; border-radius: 8px; overflow: hidden;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      flex-shrink: 0; cursor: zoom-in; padding: 0;
+    }
+    .thumb-xs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .card-info { flex: 1; min-width: 0; }
+    .card-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .card-title { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; word-break: break-word; }
+    .card-actions { display: flex; gap: 2px; flex-shrink: 0; margin: -4px -4px 0 0; }
+    .card-sub { margin-top: 4px; font-size: 12px; color: var(--muted); }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .price-main { font-size: 16px; font-weight: 700; }
+    .price-unit { font-size: 12px; color: var(--muted); }
+
+    /* Stepper */
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); overflow: hidden; flex-shrink: 0; }
+    .stepper.accent { border-color: var(--primary); }
+    .stepper button { width: 30px; height: 30px; border: none; background: transparent; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .stepper.accent button { color: var(--primary); }
+    .stepper button:hover { background: var(--surface-soft); }
+    .stepper span { min-width: 28px; padding: 0 6px; text-align: center; font-size: 12px; font-weight: 700; }
+    .stepper input { width: 36px; height: 26px; border: none; background: transparent; text-align: center; font-size: 12px; font-weight: 700; outline: none; }
+    .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .stepper input { -moz-appearance: textfield; }
+
+    /* Table View */
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; }
+    thead tr { border-bottom: 1px solid var(--border); background: var(--surface-soft); }
+    th { padding: 10px 14px; font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg); }
+    .text-right { text-align: right; }
+
+    /* Bill Panel */
+    .bill-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column;
+      max-height: calc(100vh - 36px); overflow: hidden;
+    }
+    .bill-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .bill-head h2 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .pill-count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 21px; padding: 0 7px; border-radius: 999px; background: var(--secondary); color: var(--secondary-fg); font-size: 12px; font-weight: 700; }
+    .bill-body { flex: 1; overflow-y: auto; min-height: 110px; }
+    .bill-empty { padding: 34px 18px; text-align: center; color: var(--muted); font-size: 12px; }
+    .bill-empty strong { color: var(--text); }
+    .bill-line { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bill-line:last-child { border-bottom: none; }
+    .bill-line-left { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
+    .bill-line-info { flex: 1; min-width: 0; }
+    .bill-line-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bill-line-price { font-size: 12px; color: var(--muted); }
+    .bill-line-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .bill-line-total { font-size: 13px; font-weight: 700; min-width: 74px; text-align: right; }
+
+    .custom-bar { padding: 9px 16px; border-top: 1px solid var(--border); background: var(--bg); flex-shrink: 0; }
+    .link-btn { border: none; background: transparent; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 0; display: inline-flex; align-items: center; gap: 5px; }
+    .link-btn:hover { text-decoration: underline; }
+    .custom-form { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg); }
+    .custom-row { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+    .custom-form .input { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+
+    .bill-foot { border-top: 1px solid var(--border); padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; flex-shrink: 0; background: var(--surface); }
+    .sum-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+    .sum-row strong { color: var(--text); }
+    .total-row { display: flex; align-items: baseline; justify-content: space-between; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .total-label { font-size: 14px; font-weight: 700; }
+    .total-value { font-size: 24px; font-weight: 800; color: var(--primary); letter-spacing: -0.02em; }
+    .inline-ctrl { display: flex; align-items: center; gap: 6px; }
+    .inline-ctrl .select, .inline-ctrl .input { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+    .cash-presets { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+    .chip-btn { border: none; background: var(--secondary); color: var(--secondary-fg); font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 7px; cursor: pointer; }
+    .bill-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding-top: 4px; }
+
+    /* Mobile Bottom Bar */
+    .mobile-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 22px rgba(0,0,0,0.08); }
+    @media (min-width: 1024px) { .mobile-bar { display: none; } }
+    .mobile-bar-btn { width: 100%; border: none; border-radius: 12px; background: var(--primary); color: var(--primary-fg); padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .mobile-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: rgba(0,0,0,0.22); font-size: 12px; margin-right: 8px; }
+
+    /* Image Picker inside Add/Edit Modal */
+    .img-picker {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px; border-radius: 12px;
+      border: 1px dashed var(--border); background: var(--bg);
+    }
+    .img-preview {
+      width: 82px; height: 82px; border-radius: 12px; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); flex-shrink: 0;
+    }
+    .img-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-picker-controls { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .img-picker-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Modals */
+    .overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .overlay.sheet { align-items: flex-end; padding: 0; }
+    .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+    .modal {
+      position: relative; width: 100%; max-width: 480px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: var(--shadow-lg); overflow: hidden; max-height: 92vh;
+      display: flex; flex-direction: column; animation: fadeUp 0.16s ease-out;
+    }
+    .overlay.sheet .modal { max-width: 100%; border-radius: 18px 18px 0 0; max-height: 90vh; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; border-bottom: 1px solid var(--border); }
+    .modal-head h2, .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .field-grid { grid-template-columns: 1fr; } }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .err-text { font-size: 12px; color: var(--error); font-weight: 600; margin: 0; }
+    .ok-box { padding: 10px 12px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border); font-size: 12px; line-height: 1.5; }
+    .modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .history-card { border: 1px solid var(--border); background: var(--bg); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; }
+
+    /* Lightbox */
+    .lightbox-img { width: 100%; max-height: 58vh; object-fit: contain; background: var(--bg); border-radius: 12px; display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 78px; z-index: 70;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      padding: 10px 16px; border-radius: 12px; display: flex; align-items: center; gap: 12px;
+      font-size: 13px; font-weight: 500; max-width: 92vw; animation: fadeUp 0.16s ease-out;
+    }
+    @media (min-width: 1024px) { .toast { bottom: 24px; } }
+    .toast button { border: none; background: transparent; color: var(--primary); font-weight: 700; font-size: 13px; cursor: pointer; padding: 0; }
+
+    .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 36px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .empty-box p, .empty-box h3 { margin: 0; }
+    .empty-box p { font-size: 13px; color: var(--muted); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .hide-sm { display: none; }
+    @media (min-width: 640px) { .hide-sm { display: inline-flex; } }
+
+    #printReceipt { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printReceipt, #printReceipt * { visibility: visible; }
+      #printReceipt { display: block !important; position: fixed; inset: 0; background: #fff; color: #111; padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Tiệm Gia Dụng Nhà Mình</h1>
+          <p>Tra giá, xem hình ảnh &amp; tính tiền đồng bộ cả nhà</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnSync" class="sync-btn" title="Cài đặt đồng bộ nhiều điện thoại và máy tính">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncLabel">Trên máy</span>
+        </button>
+
+        <button type="button" id="btnTheme" class="btn btn-sm" title="Đổi Sáng / Tối" aria-label="Đổi giao diện Sáng hoặc Tối">
+          <span id="themeIcon"></span>
+        </button>
+
+        <div class="menu-wrap" id="dataMenuWrap">
+          <button type="button" id="btnDataMenu" class="btn btn-sm" aria-expanded="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+            <span class="hide-sm">Dữ liệu</span>
+          </button>
+          <div id="dataMenu" class="dropdown hidden">
+            <button type="button" id="btnMenuSync">Đồng bộ đám mây (Supabase)</button>
+            <button type="button" id="btnOpenHistory">Lịch sử phiếu (<span id="historyCountMenu">0</span>)</button>
+            <div class="divider"></div>
+            <button type="button" id="btnExportJson">Sao lưu danh sách (.json)</button>
+            <button type="button" id="btnImportJson">Nhập file sao lưu (.json)</button>
+            <button type="button" id="btnExportCsv">Xuất bảng giá Excel (.csv)</button>
+            <div class="divider"></div>
+            <button type="button" id="btnResetDemo" class="text-danger">Khôi phục dữ liệu mẫu</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <button type="button" id="btnAddItem" class="btn btn-primary btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Thêm mặt hàng
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="catalog-col">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" class="input" type="text" placeholder="Tìm tên món, ghi chú... (gõ không dấu cũng được)" />
+            <button type="button" id="btnClearSearch" class="icon-btn search-clear hidden" aria-label="Xóa tìm kiếm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <select id="sortSelect" class="select" aria-label="Sắp xếp">
+              <option value="name">Sắp xếp: Tên A–Z</option>
+              <option value="price-asc">Giá: Thấp → Cao</option>
+              <option value="price-desc">Giá: Cao → Thấp</option>
+              <option value="newest">Mới thêm gần đây</option>
+            </select>
+            <div class="view-toggle">
+              <button type="button" id="viewGrid" title="Dạng thẻ" aria-label="Dạng thẻ">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              </button>
+              <button type="button" id="viewTable" title="Dạng bảng giá" aria-label="Dạng bảng giá">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="categoryStrip" class="cat-strip" role="tablist"></div>
+
+        <div class="meta-row">
+          <span id="catalogCount">0 mặt hàng</span>
+          <span class="hide-sm">Bấm vào ảnh để phóng to · Nhấn <kbd>/</kbd>&nbsp;để tìm</span>
+        </div>
+
+        <div id="catalogContainer"></div>
+      </section>
+
+      <aside class="bill-col" aria-label="Phiếu tính tiền">
+        <div id="desktopBillSlot" class="bill-panel"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Bar -->
+  <div class="mobile-bar">
+    <button type="button" id="btnOpenMobileBill" class="mobile-bar-btn">
+      <span><span id="mobileBadge" class="mobile-badge tabular">0</span>Phiếu tính tiền</span>
+      <span id="mobileTotal" class="tabular">0 ₫</span>
+    </button>
+  </div>
+
+  <!-- Mobile Bill Sheet -->
+  <div id="mobileBillModal" class="overlay sheet hidden">
+    <div id="mobileBillBackdrop" class="backdrop"></div>
+    <div id="mobileBillSlot" class="modal"></div>
+  </div>
+
+  <!-- Add / Edit Item Modal -->
+  <div id="itemModal" class="overlay hidden">
+    <div id="itemModalBackdrop" class="backdrop"></div>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="itemModalTitle">Thêm mặt hàng mới</h2>
+        <button type="button" id="btnCloseItemModal" class="icon-btn" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="itemForm" class="modal-body">
+        <input type="hidden" id="editItemId" value="" />
+
+        <!-- Image Picker -->
+        <div class="field">
+          <label>Hình ảnh mặt hàng (không bắt buộc)</label>
+          <div class="img-picker">
+            <div id="itemImgPreview" class="img-preview">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </div>
+            <div class="img-picker-controls">
+              <div class="img-picker-btns">
+                <button type="button" id="btnPickPhoto" class="btn btn-secondary btn-sm">Chọn / Chụp ảnh</button>
+                <button type="button" id="btnToggleImgUrl" class="btn btn-sm">Dán link</button>
+                <button type="button" id="btnRemovePhoto" class="btn btn-sm hidden" style="color:var(--error);">Xóa ảnh</button>
+              </div>
+              <input type="file" id="itemPhotoInput" accept="image/*" class="hidden" />
+              <div id="imgUrlRow" class="hidden" style="display:flex;gap:6px;">
+                <input id="itemImgUrlInput" class="input" style="padding:6px 9px;font-size:12px;" type="url" placeholder="https://.../anh-san-pham.jpg" />
+                <button type="button" id="btnApplyImgUrl" class="btn btn-primary btn-sm">Dùng</button>
+              </div>
+              <div id="imgHint" class="hint" style="margin:0;">Tự động nén gọn để tải nhanh trên điện thoại.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="itemName">Tên mặt hàng *</label>
+          <input id="itemName" class="input" type="text" required placeholder="Ví dụ: Chảo chống dính 28cm" />
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="itemPrice">Giá bán (VNĐ) *</label>
+            <input id="itemPrice" class="input tabular" style="font-weight:700" type="text" inputmode="numeric" required placeholder="185000" />
+            <div id="pricePreview" class="hint tabular">Hiển thị: 0 ₫</div>
+          </div>
+          <div class="field">
+            <label for="itemUnit">Đơn vị tính</label>
+            <input id="itemUnit" class="input" type="text" list="unitSuggestions" value="cái" placeholder="cái" />
+            <datalist id="unitSuggestions">
+              <option value="cái"></option><option value="chiếc"></option><option value="bộ"></option>
+              <option value="chai"></option><option value="hộp"></option><option value="gói"></option>
+              <option value="lốc"></option><option value="cuộn"></option><option value="túi"></option>
+              <option value="kg"></option><option value="lít"></option><option value="đôi"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="field">
+          <label for="itemCategory">Danh mục</label>
+          <select id="itemCategory" class="input"></select>
+        </div>
+        <div class="field">
+          <label for="itemNote">Ghi chú / Phân loại (không bắt buộc)</label>
+          <input id="itemNote" class="input" type="text" placeholder="Ví dụ: Cỡ lớn, hãng Sunhouse, giá nhập 140k..." />
+        </div>
+        <label id="addToBillCheckWrap" style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;">
+          <input id="addToBillAfterSave" type="checkbox" style="accent-color:var(--primary);width:15px;height:15px;" />
+          Thêm ngay món này vào phiếu tính tiền sau khi lưu
+        </label>
+        <p id="itemFormError" class="err-text hidden"></p>
+        <div class="modal-foot">
+          <button type="button" id="btnCancelItemModal" class="btn btn-secondary btn-sm">Hủy</button>
+          <button type="submit" id="btnSaveItem" class="btn btn-primary btn-sm">Lưu mặt hàng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightboxModal" class="overlay hidden" style="z-index:65;">
+    <div id="lightboxBackdrop" class="backdrop"></div>
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <h3 id="lbTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></h3>
+          <div id="lbPrice" class="hint tabular" style="margin:2px 0 0;font-weight:700;color:var(--primary);"></div>
+        </div>
+        <button type="button" id="btnCloseLightbox" class="icon-btn" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body" style="padding:14px;">
+        <img id="lbImg" class="lightbox-img" src="" alt="" />
+        <p id="lbNote" class="hint" style="margin:0;text-align:center;"></p>
+        <button type="button" id="lbAddBtn" class="btn btn-primary" style="width:100%;">+ Thêm vào phiếu tính tiền</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal (Supabase) -->
+  <div id="syncModal" class="overlay hidden">
+    <div id="syncBackdrop" class="backdrop"></div>
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-head">
+        <div>
+          <h2>Đồng bộ nhiều máy &amp; điện thoại</h2>
+          <div class="hint" style="margin:2px 0 0;">Kết nối Supabase miễn phí để cả nhà dùng chung 1 bảng giá</div>
+        </div>
+        <button type="button" id="btnCloseSync" class="icon-btn" aria-label="Đóng">×</button>
+      </div>
+      <form id="syncForm" class="modal-body">
+        <div id="syncStatusBox" class="ok-box"></div>
+
+        <div class="field">
+          <label for="syncFamily">Mã gia đình (dùng chung cho mọi máy trong nhà)</label>
+          <input id="syncFamily" class="input" type="text" placeholder="nha-minh" value="nha-minh" />
+        </div>
+
+        <div class="field">
+          <label for="syncUrl">Supabase Project URL</label>
+          <input id="syncUrl" class="input" type="url" placeholder="https://abcdefg.supabase.co" />
+        </div>
+
+        <div class="field">
+          <label for="syncKey">Supabase Anon / Publishable Key</label>
+          <input id="syncKey" class="input" type="password" placeholder="Dán key công khai (anon / sb_publishable_...)" />
+          <div class="hint">Chưa có Supabase? Xem file <strong>HUONG_DAN_DONG_BO.md</strong> và chạy <strong>supabase-setup.sql</strong> (mất khoảng 3 phút).</div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;">
+          <input id="syncUseStorage" type="checkbox" style="accent-color:var(--primary);width:15px;height:15px;" />
+          Tải ảnh lên Supabase Storage bucket <code>gia-dung-images</code> (tắt vẫn đồng bộ ảnh gọn bình thường)
+        </label>
+
+        <div id="syncConnectedActions" class="hidden" style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="btnSyncNow" class="btn btn-secondary btn-sm">Đồng bộ ngay</button>
+          <button type="button" id="btnPushAll" class="btn btn-secondary btn-sm">Đẩy dữ liệu máy này lên</button>
+          <button type="button" id="btnCopySyncLink" class="btn btn-secondary btn-sm">Sao chép link nối nhanh ĐT</button>
+        </div>
+        <div id="syncShareWarn" class="hint hidden" style="margin:-4px 0 0;">
+          Chỉ gửi link nối nhanh trong nhóm Zalo gia đình để cả nhà bấm vào là tự kết nối.
+        </div>
+
+        <p id="syncError" class="err-text hidden"></p>
+
+        <div class="modal-foot">
+          <button type="button" id="btnDisconnectSync" class="btn btn-danger-outline btn-sm hidden">Ngắt kết nối</button>
+          <button type="button" id="btnCancelSync" class="btn btn-secondary btn-sm">Đóng</button>
+          <button type="submit" id="btnSaveSync" class="btn btn-primary btn-sm">Kết nối &amp; Đồng bộ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="overlay hidden">
+    <div id="historyBackdrop" class="backdrop"></div>
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2>Lịch sử phiếu tính tiền</h2>
+          <div class="hint" style="margin:2px 0 0;">Tự động đồng bộ khi bật đám mây</div>
+        </div>
+        <button type="button" id="btnCloseHistory" class="icon-btn" aria-label="Đóng">×</button>
+      </div>
+      <div id="historyList" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="overlay hidden" style="z-index:60;">
+    <div id="confirmBackdrop" class="backdrop"></div>
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head"><h3 id="confirmTitle">Xác nhận</h3></div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0;color:var(--muted);font-size:13px;line-height:1.5;"></p>
+        <div class="modal-foot">
+          <button type="button" id="btnConfirmCancel" class="btn btn-secondary btn-sm">Hủy</button>
+          <button type="button" id="btnConfirmOk" class="btn btn-sm" style="background:var(--error);color:#fff;border-color:var(--error);">Đồng ý</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden">
+    <span id="toastText"></span>
+    <button type="button" id="toastUndoBtn" class="hidden">Hoàn tác</button>
+  </div>
+
+  <div id="printReceipt"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        items: 'giadung_items_v2',
+        itemsLegacy: 'giadung_items_v1',
+        deletedItems: 'giadung_deleted_items_v2',
+        bill: 'giadung_bill_v1',
+        history: 'giadung_history_v1',
+        deletedBills: 'giadung_deleted_bills_v2',
+        prefs: 'giadung_prefs_v1',
+        sync: 'giadung_sync_config_v1'
+      };
+
+      const CATEGORIES = [
+        { id: 'all', label: 'Tất cả' },
+        { id: 'kitchen', label: 'Nhà bếp' },
+        { id: 'cleaning', label: 'Vệ sinh' },
+        { id: 'electric', label: 'Điện gia dụng' },
+        { id: 'bath', label: 'Phòng tắm' },
+        { id: 'other', label: 'Tiện ích khác' }
+      ];
+
+      const DEFAULT_ITEMS = [
+        { id: 'd1', name: 'Nồi cơm điện 1.8L', category: 'electric', unit: 'cái', price: 650000, note: 'Nắp gài, lòng chống dính', image: '', createdAt: 1730000001000, updatedAt: 1730000001000 },
+        { id: 'd2', name: 'Ấm siêu tốc Inox 1.8L', category: 'electric', unit: 'cái', price: 185000, note: 'Tự ngắt khi sôi', image: '', createdAt: 1730000002000, updatedAt: 1730000002000 },
+        { id: 'd3', name: 'Ổ cắm điện 6 lỗ có dây', category: 'electric', unit: 'cái', price: 115000, note: 'Dây dài 3m, có công tắc', image: '', createdAt: 1730000003000, updatedAt: 1730000003000 },
+        { id: 'd4', name: 'Chảo chống dính 26cm', category: 'kitchen', unit: 'cái', price: 195000, note: 'Dùng được bếp từ & gas', image: '', createdAt: 1730000004000, updatedAt: 1730000004000 },
+        { id: 'd5', name: 'Bộ 3 hộp thủy tinh đựng thực phẩm', category: 'kitchen', unit: 'bộ', price: 145000, note: 'Nắp khóa kín khí', image: '', createdAt: 1730000005000, updatedAt: 1730000005000 },
+        { id: 'd6', name: 'Bộ dao kéo nhà bếp inox', category: 'kitchen', unit: 'bộ', price: 120000, note: 'Gồm 2 dao + 1 kéo', image: '', createdAt: 1730000006000, updatedAt: 1730000006000 },
+        { id: 'd7', name: 'Rổ nhựa đa năng cỡ lớn', category: 'kitchen', unit: 'cái', price: 32000, note: 'Nhựa dày dặn', image: '', createdAt: 1730000007000, updatedAt: 1730000007000 },
+        { id: 'd8', name: 'Bình giữ nhiệt 500ml', category: 'kitchen', unit: 'cái', price: 135000, note: 'Inox 304 giữ nóng/lạnh', image: '', createdAt: 1730000008000, updatedAt: 1730000008000 },
+        { id: 'd9', name: 'Nước rửa chén 750ml', category: 'cleaning', unit: 'chai', price: 34000, note: 'Hương chanh dịu nhẹ', image: '', createdAt: 1730000009000, updatedAt: 1730000009000 },
+        { id: 'd10', name: 'Nước lau sàn 1L', category: 'cleaning', unit: 'chai', price: 42000, note: 'Hương sả chanh', image: '', createdAt: 1730000010000, updatedAt: 1730000010000 },
+        { id: 'd11', name: 'Bộ chổi lau nhà 360 độ', category: 'cleaning', unit: 'bộ', price: 245000, note: 'Kèm 2 bông lau', image: '', createdAt: 1730000011000, updatedAt: 1730000011000 },
+        { id: 'd12', name: 'Giấy vệ sinh lốc 10 cuộn', category: 'bath', unit: 'lốc', price: 68000, note: 'Giấy 3 lớp mềm mịn', image: '', createdAt: 1730000012000, updatedAt: 1730000012000 },
+        { id: 'd13', name: 'Khăn tắm cotton cỡ lớn', category: 'bath', unit: 'cái', price: 75000, note: '70×140cm thấm hút tốt', image: '', createdAt: 1730000013000, updatedAt: 1730000013000 },
+        { id: 'd14', name: 'Móc áo nhôm (lốc 10 cái)', category: 'other', unit: 'lốc', price: 48000, note: 'Không gỉ, bền đẹp', image: '', createdAt: 1730000014000, updatedAt: 1730000014000 }
+      ];
+
+      function safeRead(key, fallback) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+      }
+      function safeWrite(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+      }
+
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let loadedItems = safeRead(STORAGE_KEYS.items, null);
+      if (!Array.isArray(loadedItems)) {
+        const legacy = safeRead(STORAGE_KEYS.itemsLegacy, null);
+        loadedItems = Array.isArray(legacy)
+          ? legacy.map(x => ({ ...x, image: x.image || '', updatedAt: x.updatedAt || x.createdAt || Date.now() }))
+          : DEFAULT_ITEMS.map(x => ({ ...x }));
+      }
+
+      let state = {
+        items: loadedItems,
+        deletedItems: safeRead(STORAGE_KEYS.deletedItems, {}), // { [id]: deletedAt }
+        bill: safeRead(STORAGE_KEYS.bill, { lines: [], discountType: 'none', discountValue: 0, cashGiven: '' }),
+        history: safeRead(STORAGE_KEYS.history, []),
+        deletedBills: safeRead(STORAGE_KEYS.deletedBills, {}),
+        prefs: safeRead(STORAGE_KEYS.prefs, { view: 'grid', sort: 'name', theme: prefersDark ? 'dark' : 'light' }),
+        sync: safeRead(STORAGE_KEYS.sync, { enabled: false, url: '', key: '', familyCode: 'nha-minh', useStorage: false, lastSyncedAt: 0 }),
+        syncStatus: 'local', // 'local' | 'syncing' | 'ok' | 'err'
+        syncMessage: 'Đang lưu trên máy này',
+        activeCategory: 'all',
+        searchQuery: '',
+        customFormOpen: false
+      };
+
+      if (!state.bill || !Array.isArray(state.bill.lines)) state.bill = { lines: [], discountType: 'none', discountValue: 0, cashGiven: '' };
+      if (!Array.isArray(state.history)) state.history = [];
+      if (!state.deletedItems || typeof state.deletedItems !== 'object') state.deletedItems = {};
+      if (!state.deletedBills || typeof state.deletedBills !== 'object') state.deletedBills = {};
+      if (!state.sync) state.sync = { enabled: false, url: '', key: '', familyCode: 'nha-minh', useStorage: false, lastSyncedAt: 0 };
+      if (!state.prefs.theme) state.prefs.theme = prefersDark ? 'dark' : 'light';
+
+      // Auto-import sync link from hash (#sync=...) when family taps link on Zalo
+      function tryImportSyncFromHash() {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#sync=')) return false;
+        try {
+          const encoded = decodeURIComponent(hash.slice(6));
+          const json = decodeURIComponent(escape(atob(encoded)));
+          const cfg = JSON.parse(json);
+          if (cfg && cfg.url && cfg.key) {
+            state.sync = {
+              enabled: true,
+              url: String(cfg.url).replace(/\/+$/, ''),
+              key: String(cfg.key).trim(),
+              familyCode: sanitizeFamilyCode(cfg.familyCode || 'nha-minh'),
+              useStorage: Boolean(cfg.useStorage),
+              lastSyncedAt: 0
+            };
+            safeWrite(STORAGE_KEYS.sync, state.sync);
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      const importedFromHash = tryImportSyncFromHash();
+
+      function sanitizeFamilyCode(raw) {
+        const s = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+        return s || 'nha-minh';
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.prefs.theme);
+        document.getElementById('themeIcon').innerHTML = state.prefs.theme === 'dark'
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+      applyTheme();
+
+      let toastTimer = null, undoCallback = null, confirmCallback = null;
+      let pendingImageValue = ''; // Data URL or HTTPS URL inside Item Modal
+      let pendingImageBlob = null; // Optional Blob for Supabase Storage upload
+      let lightboxItemId = null;
+      let syncInFlight = false;
+      let pollTimer = null;
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function safeImageSrc(src) {
+        const s = String(src || '').trim();
+        if (!s) return '';
+        if (s.startsWith('data:image/') || s.startsWith('https://') || s.startsWith('http://')) return s;
+        return '';
+      }
+      function normalizeVi(s) {
+        return String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+      }
+      function parsePriceInput(s) {
+        const d = String(s ?? '').replace(/[^\d]/g, '');
+        if (!d) return 0;
+        const n = parseInt(d, 10);
+        return Number.isFinite(n) ? n : 0;
+      }
+      function formatVnd(n) { return Math.round(Number(n) || 0).toLocaleString('vi-VN') + ' ₫'; }
+      function formatPlainNum(n) { return Math.round(Number(n) || 0).toLocaleString('vi-VN'); }
+      function getCategoryLabel(id) {
+        const f = CATEGORIES.find(c => c.id === id);
+        return f ? f.label : 'Tiện ích khác';
+      }
+      function getCategoryIcon(id) {
+        switch (id) {
+          case 'kitchen': return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M6 12v4a6 6 0 0 0 12 0v-4"/><path d="M9 6h6"/><path d="M12 3v3"/></svg>';
+          case 'cleaning': return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8L4 8.8h6.1z"/></svg>';
+          case 'electric': return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+          case 'bath': return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
+          default: return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>';
+        }
+      }
+
+      const persistItems = () => {
+        if (!safeWrite(STORAGE_KEYS.items, state.items)) {
+          showToast('Bộ nhớ máy gần đầy — hãy bật đồng bộ Supabase hoặc giảm bớt ảnh lớn');
+        }
+        safeWrite(STORAGE_KEYS.deletedItems, state.deletedItems);
+      };
+      const persistBill = () => safeWrite(STORAGE_KEYS.bill, state.bill);
+      const persistHistory = () => {
+        safeWrite(STORAGE_KEYS.history, state.history);
+        safeWrite(STORAGE_KEYS.deletedBills, state.deletedBills);
+      };
+      const persistPrefs = () => safeWrite(STORAGE_KEYS.prefs, state.prefs);
+      const persistSync = () => safeWrite(STORAGE_KEYS.sync, state.sync);
+
+      function showToast(msg, undoFn) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        const btn = document.getElementById('toastUndoBtn');
+        undoCallback = typeof undoFn === 'function' ? undoFn : null;
+        btn.classList.toggle('hidden', !undoCallback);
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.classList.add('hidden'); undoCallback = null; }, undoCallback ? 4500 : 2800);
+      }
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        if (undoCallback) { const fn = undoCallback; undoCallback = null; fn(); document.getElementById('toast').classList.add('hidden'); }
+      });
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+      const closeConfirm = () => { document.getElementById('confirmModal').classList.add('hidden'); confirmCallback = null; };
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('confirmBackdrop').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => { const fn = confirmCallback; closeConfirm(); if (fn) fn(); });
+
+      // ================= IMAGE COMPRESSION =================
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Không đọc được file ảnh'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('File ảnh không hợp lệ'));
+            img.onload = () => {
+              const MAX = 480;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > MAX || h > MAX) {
+                if (w >= h) { h = Math.round((h * MAX) / w); w = MAX; }
+                else { w = Math.round((w * MAX) / h); h = MAX; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              canvas.toBlob(blob => {
+                resolve({ dataUrl, blob, sizeKb: Math.max(1, Math.round((blob ? blob.size : dataUrl.length * 0.75) / 1024)) });
+              }, 'image/jpeg', 0.72);
+            };
+            img.src = String(reader.result);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function setItemModalImage(src, hintText) {
+        const preview = document.getElementById('itemImgPreview');
+        const removeBtn = document.getElementById('btnRemovePhoto');
+        const hint = document.getElementById('imgHint');
+        const clean = safeImageSrc(src);
+        if (clean) {
+          preview.innerHTML = `<img src="${escapeHtml(clean)}" alt="Xem trước ảnh" />`;
+          removeBtn.classList.remove('hidden');
+        } else {
+          preview.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+          removeBtn.classList.add('hidden');
+        }
+        if (hintText) hint.textContent = hintText;
+      }
+
+      // ================= SUPABASE REST SYNC =================
+      function setSyncStatus(status, message) {
+        state.syncStatus = status;
+        state.syncMessage = message;
+        const dot = document.getElementById('syncDot');
+        const lbl = document.getElementById('syncLabel');
+        dot.className = 'sync-dot' + (status === 'ok' ? ' ok' : status === 'syncing' ? ' syncing' : status === 'err' ? ' err' : '');
+        lbl.textContent = status === 'ok' ? 'Đã đồng bộ' : status === 'syncing' ? 'Đang đồng bộ' : status === 'err' ? 'Lỗi mạng' : 'Trên máy';
+        updateSyncModalInfo();
+      }
+
+      function updateSyncModalInfo() {
+        const box = document.getElementById('syncStatusBox');
+        if (!box) return;
+        const connected = state.sync.enabled && state.sync.url && state.sync.key;
+        const last = state.sync.lastSyncedAt ? new Date(state.sync.lastSyncedAt).toLocaleString('vi-VN') : 'Chưa đồng bộ lần nào';
+        box.innerHTML = connected
+          ? `<strong>Trạng thái:</strong> ${escapeHtml(state.syncMessage)}<br/><strong>Mã gia đình:</strong> ${escapeHtml(state.sync.familyCode)} · <strong>Lần cuối:</strong> ${escapeHtml(last)}`
+          : `<strong>Đang ở chế độ trên máy.</strong> Mọi món hàng và hình ảnh vẫn lưu tự động trên thiết bị này. Nhập thông tin Supabase bên dưới để dùng chung trên nhiều máy.`;
+        const acts = document.getElementById('syncConnectedActions');
+        const warn = document.getElementById('syncShareWarn');
+        const disc = document.getElementById('btnDisconnectSync');
+        acts.classList.toggle('hidden', !connected);
+        acts.style.display = connected ? 'flex' : 'none';
+        warn.classList.toggle('hidden', !connected);
+        disc.classList.toggle('hidden', !connected);
+      }
+
+      function supabaseHeaders(extra) {
+        return Object.assign({
+          'apikey': state.sync.key,
+          'Authorization': 'Bearer ' + state.sync.key,
+          'Content-Type': 'application/json'
+        }, extra || {});
+      }
+
+      function isCloudReady() {
+        return Boolean(state.sync && state.sync.enabled && state.sync.url && state.sync.key);
+      }
+
+      async function uploadImageToStorageIfEnabled(itemId, blob) {
+        if (!isCloudReady() || !state.sync.useStorage || !blob) return null;
+        try {
+          const cleanUrl = state.sync.url.replace(/\/+$/, '');
+          const filename = `${sanitizeFamilyCode(state.sync.familyCode)}/${encodeURIComponent(itemId)}_${Date.now()}.jpg`;
+          const res = await fetch(`${cleanUrl}/storage/v1/object/gia-dung-images/${filename}`, {
+            method: 'POST',
+            headers: {
+              'apikey': state.sync.key,
+              'Authorization': 'Bearer ' + state.sync.key,
+              'Content-Type': 'image/jpeg',
+              'x-upsert': 'true'
+            },
+            body: blob
+          });
+          if (!res.ok) return null;
+          return `${cleanUrl}/storage/v1/object/public/gia-dung-images/${filename}`;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function itemToRow(it, deleted) {
+        return {
+          id: it.id,
+          family_code: sanitizeFamilyCode(state.sync.familyCode),
+          name: it.name || '',
+          category: it.category || 'other',
+          unit: it.unit || 'cái',
+          price: Math.round(Number(it.price) || 0),
+          note: it.note || '',
+          image_url: it.image || '',
+          deleted: Boolean(deleted),
+          created_at: Math.round(Number(it.createdAt) || Date.now()),
+          updated_at: Math.round(Number(it.updatedAt) || Date.now())
+        };
+      }
+
+      function billToRow(b, deleted) {
+        return {
+          id: b.id,
+          family_code: sanitizeFamilyCode(state.sync.familyCode),
+          lines: Array.isArray(b.lines) ? b.lines : [],
+          subtotal: Math.round(Number(b.subtotal) || 0),
+          discount_amount: Math.round(Number(b.discountAmount) || 0),
+          total: Math.round(Number(b.total) || 0),
+          total_qty: Number(b.totalQty) || 0,
+          deleted: Boolean(deleted),
+          created_at: Math.round(Number(b.createdAt) || Date.now()),
+          updated_at: Math.round(Number(b.updatedAt || b.createdAt) || Date.now())
+        };
+      }
+
+      async function pushItemsRows(rows) {
+        if (!isCloudReady() || !rows.length) return true;
+        const cleanUrl = state.sync.url.replace(/\/+$/, '');
+        const res = await fetch(`${cleanUrl}/rest/v1/gia_dung_items?on_conflict=id`, {
+          method: 'POST',
+          headers: supabaseHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify(rows)
+        });
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          throw new Error(res.status === 404 ? 'Chưa tạo bảng gia_dung_items (hãy chạy file supabase-setup.sql)' : `Lỗi lưu mặt hàng (${res.status}) ${txt.slice(0, 80)}`);
+        }
+        return true;
+      }
+
+      async function pushBillRows(rows) {
+        if (!isCloudReady() || !rows.length) return true;
+        const cleanUrl = state.sync.url.replace(/\/+$/, '');
+        const res = await fetch(`${cleanUrl}/rest/v1/gia_dung_bills?on_conflict=id`, {
+          method: 'POST',
+          headers: supabaseHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify(rows)
+        });
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          throw new Error(res.status === 404 ? 'Chưa tạo bảng gia_dung_bills (hãy chạy file supabase-setup.sql)' : `Lỗi lưu phiếu (${res.status}) ${txt.slice(0, 80)}`);
+        }
+        return true;
+      }
+
+      async function syncWithCloud(opts) {
+        const silent = Boolean(opts && opts.silent);
+        const pushAll = Boolean(opts && opts.pushAll);
+        if (!isCloudReady() || syncInFlight) return false;
+        syncInFlight = true;
+        if (!silent) setSyncStatus('syncing', 'Đang đồng bộ...');
+        try {
+          const cleanUrl = state.sync.url.replace(/\/+$/, '');
+          const fam = encodeURIComponent(sanitizeFamilyCode(state.sync.familyCode));
+
+          // 1. Push all local items if requested (first-time setup)
+          if (pushAll) {
+            const rows = state.items.map(it => itemToRow(it, false));
+            Object.entries(state.deletedItems).forEach(([id, ts]) => {
+              rows.push({ id, family_code: sanitizeFamilyCode(state.sync.familyCode), name: '', category: 'other', unit: 'cái', price: 0, note: '', image_url: '', deleted: true, created_at: ts, updated_at: ts });
+            });
+            for (let i = 0; i < rows.length; i += 25) {
+              await pushItemsRows(rows.slice(i, i + 25));
+            }
+            const bRows = state.history.map(b => billToRow(b, false));
+            for (let i = 0; i < bRows.length; i += 25) {
+              await pushBillRows(bRows.slice(i, i + 25));
+            }
+          }
+
+          // 2. Fetch remote items
+          const itemsRes = await fetch(`${cleanUrl}/rest/v1/gia_dung_items?family_code=eq.${fam}&select=*`, {
+            headers: supabaseHeaders()
+          });
+          if (!itemsRes.ok) {
+            throw new Error(itemsRes.status === 404 ? 'Chưa chạy supabase-setup.sql trên Supabase' : itemsRes.status === 401 ? 'Sai Anon Key hoặc URL Supabase' : `Lỗi kết nối (${itemsRes.status})`);
+          }
+          const remoteItems = await itemsRes.json();
+
+          // Merge items by updatedAt (last-write-wins + tombstone delete)
+          const localMap = new Map(state.items.map(it => [it.id, it]));
+          const toPushUp = [];
+          let changed = false;
+
+          if (remoteItems.length === 0 && !pushAll && state.items.length > 0 && state.sync.lastSyncedAt === 0) {
+            // Remote room is brand new/empty -> seed it automatically with local list!
+            for (const it of state.items) toPushUp.push(itemToRow(it, false));
+          } else {
+            const seenRemoteIds = new Set();
+            for (const r of remoteItems) {
+              seenRemoteIds.add(r.id);
+              const rUp = Number(r.updated_at) || Number(r.created_at) || 0;
+              const localDelAt = Number(state.deletedItems[r.id]) || 0;
+              const loc = localMap.get(r.id);
+              const lUp = loc ? (Number(loc.updatedAt) || Number(loc.createdAt) || 0) : 0;
+
+              if (r.deleted) {
+                if (loc && rUp >= lUp) {
+                  localMap.delete(r.id);
+                  state.deletedItems[r.id] = rUp;
+                  changed = true;
+                } else if (loc && lUp > rUp) {
+                  toPushUp.push(itemToRow(loc, false));
+                } else if (!localDelAt || rUp > localDelAt) {
+                  state.deletedItems[r.id] = rUp;
+                }
+              } else {
+                if (localDelAt && localDelAt > rUp) {
+                  toPushUp.push(itemToRow({ id: r.id, name: r.name, updatedAt: localDelAt, createdAt: r.created_at }, true));
+                } else if (!loc || rUp > lUp) {
+                  localMap.set(r.id, {
+                    id: r.id,
+                    name: r.name || 'Mặt hàng',
+                    category: CATEGORIES.some(c => c.id === r.category && c.id !== 'all') ? r.category : 'other',
+                    unit: r.unit || 'cái',
+                    price: Math.round(Number(r.price) || 0),
+                    note: r.note || '',
+                    image: r.image_url || '',
+                    createdAt: Number(r.created_at) || Date.now(),
+                    updatedAt: rUp || Date.now()
+                  });
+                  delete state.deletedItems[r.id];
+                  changed = true;
+                } else if (lUp > rUp) {
+                  toPushUp.push(itemToRow(loc, false));
+                }
+              }
+            }
+            // Push any local items missing on remote
+            for (const loc of localMap.values()) {
+              if (!seenRemoteIds.has(loc.id)) {
+                toPushUp.push(itemToRow(loc, false));
+              }
+            }
+          }
+
+          if (toPushUp.length) {
+            for (let i = 0; i < toPushUp.length; i += 25) {
+              await pushItemsRows(toPushUp.slice(i, i + 25));
+            }
+          }
+
+          if (changed) {
+            state.items = Array.from(localMap.values());
+            persistItems();
+          }
+
+          // 3. Fetch & merge bill history
+          const billsRes = await fetch(`${cleanUrl}/rest/v1/gia_dung_bills?family_code=eq.${fam}&select=*&order=created_at.desc&limit=60`, {
+            headers: supabaseHeaders()
+          });
+          if (billsRes.ok) {
+            const remoteBills = await billsRes.json();
+            const bMap = new Map(state.history.map(b => [b.id, b]));
+            let bChanged = false;
+            const bPush = [];
+            const seenB = new Set();
+            for (const rb of remoteBills) {
+              seenB.add(rb.id);
+              const rUp = Number(rb.updated_at) || Number(rb.created_at) || 0;
+              const delAt = Number(state.deletedBills[rb.id]) || 0;
+              if (rb.deleted) {
+                if (bMap.has(rb.id)) { bMap.delete(rb.id); bChanged = true; }
+                state.deletedBills[rb.id] = Math.max(delAt, rUp);
+              } else if (!delAt || rUp > delAt) {
+                if (!bMap.has(rb.id)) {
+                  bMap.set(rb.id, {
+                    id: rb.id,
+                    createdAt: Number(rb.created_at) || Date.now(),
+                    updatedAt: rUp || Date.now(),
+                    lines: Array.isArray(rb.lines) ? rb.lines : [],
+                    subtotal: Number(rb.subtotal) || 0,
+                    discountAmount: Number(rb.discount_amount) || 0,
+                    total: Number(rb.total) || 0,
+                    totalQty: Number(rb.total_qty) || 0
+                  });
+                  bChanged = true;
+                }
+              }
+            }
+            for (const lb of bMap.values()) {
+              if (!seenB.has(lb.id) && !state.deletedBills[lb.id]) bPush.push(billToRow(lb, false));
+            }
+            if (bPush.length) await pushBillRows(bPush.slice(0, 30));
+            if (bChanged) {
+              state.history = Array.from(bMap.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 50);
+              persistHistory();
+            }
+          }
+
+          state.sync.lastSyncedAt = Date.now();
+          persistSync();
+          setSyncStatus('ok', 'Đã kết nối & đồng bộ mới nhất');
+          renderAll();
+          syncInFlight = false;
+          return true;
+        } catch (err) {
+          setSyncStatus('err', err.message || 'Không kết nối được Supabase');
+          syncInFlight = false;
+          if (!silent) showToast(err.message || 'Lỗi đồng bộ');
+          return false;
+        }
+      }
+
+      async function pushSingleItem(item, deleted) {
+        if (!isCloudReady()) return;
+        try {
+          await pushItemsRows([itemToRow(item, deleted)]);
+          state.sync.lastSyncedAt = Date.now();
+          persistSync();
+          setSyncStatus('ok', 'Đã đồng bộ lên đám mây');
+        } catch (e) {
+          setSyncStatus('err', e.message || 'Chưa đẩy được lên đám mây');
+        }
+      }
+
+      async function pushSingleBill(bill, deleted) {
+        if (!isCloudReady()) return;
+        try {
+          await pushBillRows([billToRow(bill, deleted)]);
+        } catch (e) {}
+      }
+
+      function startPolling() {
+        if (pollTimer) clearInterval(pollTimer);
+        if (!isCloudReady()) return;
+        pollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible') syncWithCloud({ silent: true });
+        }, 10000);
+      }
+
+      // ================= CALCULATIONS =================
+      function computeTotals() {
+        let subtotal = 0, totalQty = 0;
+        for (const l of state.bill.lines) {
+          subtotal += Math.max(0, Number(l.qty) || 0) * Math.max(0, Number(l.price) || 0);
+          totalQty += Math.max(0, Number(l.qty) || 0);
+        }
+        let discountAmount = 0;
+        const dVal = Math.max(0, Number(state.bill.discountValue) || 0);
+        if (state.bill.discountType === 'percent') discountAmount = Math.round(subtotal * Math.min(100, dVal) / 100);
+        else if (state.bill.discountType === 'amount') discountAmount = Math.min(subtotal, Math.round(dVal));
+        const total = Math.max(0, subtotal - discountAmount);
+        const cashVal = parsePriceInput(state.bill.cashGiven);
+        const hasCash = String(state.bill.cashGiven ?? '').trim() !== '';
+        return { lineCount: state.bill.lines.length, totalQty, subtotal, discountAmount, total, cashVal, hasCash, change: hasCash ? cashVal - total : null };
+      }
+
+      function getFilteredItems() {
+        const q = normalizeVi(state.searchQuery);
+        let list = state.items.filter(it => {
+          if (state.activeCategory !== 'all' && it.category !== state.activeCategory) return false;
+          if (!q) return true;
+          return normalizeVi(`${it.name} ${it.note || ''} ${it.unit || ''} ${getCategoryLabel(it.category)}`).includes(q);
+        });
+        const s = state.prefs.sort || 'name';
+        list = [...list];
+        if (s === 'price-asc') list.sort((a, b) => a.price - b.price);
+        else if (s === 'price-desc') list.sort((a, b) => b.price - a.price);
+        else if (s === 'newest') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        else list.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+        return list;
+      }
+
+      const getBillLine = itemId => state.bill.lines.find(l => l.itemId === itemId);
+      const getItemImage = itemId => {
+        if (!itemId) return '';
+        const it = state.items.find(x => x.id === itemId);
+        return it ? safeImageSrc(it.image) : '';
+      };
+
+      function addItemToBill(itemId) {
+        const item = state.items.find(x => x.id === itemId);
+        if (!item) return;
+        const ex = getBillLine(itemId);
+        if (ex) { ex.qty += 1; ex.price = item.price; ex.name = item.name; ex.unit = item.unit; }
+        else state.bill.lines.push({ id: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), itemId: item.id, name: item.name, unit: item.unit || 'cái', price: item.price, qty: 1 });
+        persistBill(); renderAll();
+      }
+
+      function updateLineQty(lineId, val, exact) {
+        const idx = state.bill.lines.findIndex(l => l.id === lineId);
+        if (idx === -1) return;
+        const next = exact ? Math.max(0, Number(val) || 0) : state.bill.lines[idx].qty + val;
+        if (next <= 0) state.bill.lines.splice(idx, 1);
+        else state.bill.lines[idx].qty = Math.round(next * 100) / 100;
+        persistBill(); renderAll();
+      }
+
+      function removeLine(lineId) {
+        state.bill.lines = state.bill.lines.filter(l => l.id !== lineId);
+        persistBill(); renderAll();
+      }
+
+      function clearBill() {
+        if (!state.bill.lines.length) return;
+        const backup = JSON.parse(JSON.stringify(state.bill));
+        state.bill = { lines: [], discountType: 'none', discountValue: 0, cashGiven: '' };
+        persistBill(); renderAll();
+        showToast('Đã làm mới phiếu tính tiền', () => { state.bill = backup; persistBill(); renderAll(); });
+      }
+
+      // ================= LIGHTBOX =================
+      function openLightbox(itemId) {
+        const it = state.items.find(x => x.id === itemId);
+        if (!it) return;
+        const src = safeImageSrc(it.image);
+        if (!src) return;
+        lightboxItemId = it.id;
+        document.getElementById('lbTitle').textContent = it.name;
+        document.getElementById('lbPrice').textContent = `${formatVnd(it.price)} / ${it.unit || 'cái'}`;
+        document.getElementById('lbImg').src = src;
+        document.getElementById('lbImg').alt = it.name;
+        document.getElementById('lbNote').textContent = it.note || '';
+        document.getElementById('lbNote').classList.toggle('hidden', !it.note);
+        document.getElementById('lightboxModal').classList.remove('hidden');
+      }
+      const closeLightbox = () => { document.getElementById('lightboxModal').classList.add('hidden'); lightboxItemId = null; };
+      document.getElementById('btnCloseLightbox').addEventListener('click', closeLightbox);
+      document.getElementById('lightboxBackdrop').addEventListener('click', closeLightbox);
+      document.getElementById('lbAddBtn').addEventListener('click', () => {
+        if (lightboxItemId) { addItemToBill(lightboxItemId); showToast('Đã thêm vào phiếu tính tiền'); }
+        closeLightbox();
+      });
+
+      // ================= RENDER =================
+      function renderCategoryStrip() {
+        const wrap = document.getElementById('categoryStrip');
+        const counts = { all: state.items.length };
+        for (const it of state.items) counts[it.category] = (counts[it.category] || 0) + 1;
+        wrap.innerHTML = CATEGORIES.map(c => `
+          <button type="button" data-cat="${c.id}" class="cat-pill ${state.activeCategory === c.id ? 'active' : ''}">
+            <span>${escapeHtml(c.label)}</span>
+            <span class="tabular" style="opacity:0.75">${counts[c.id] || 0}</span>
+          </button>`).join('');
+        wrap.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
+          state.activeCategory = b.getAttribute('data-cat');
+          renderCategoryStrip(); renderCatalog();
+        }));
+      }
+
+      function renderCatalog() {
+        const el = document.getElementById('catalogContainer');
+        const list = getFilteredItems();
+        document.getElementById('catalogCount').textContent = list.length === state.items.length ? `${list.length} mặt hàng` : `Hiển thị ${list.length} / ${state.items.length} mặt hàng`;
+        const isTable = state.prefs.view === 'table';
+        document.getElementById('viewGrid').classList.toggle('active', !isTable);
+        document.getElementById('viewTable').classList.toggle('active', isTable);
+
+        if (!list.length) {
+          el.innerHTML = `
+            <div class="empty-box">
+              <h3>Không tìm thấy mặt hàng phù hợp</h3>
+              <p>Thử tìm từ khóa khác hoặc thêm món mới kèm hình ảnh.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+                ${state.searchQuery || state.activeCategory !== 'all' ? '<button type="button" id="btnResetFilters" class="btn btn-secondary btn-sm">Xem tất cả</button>' : ''}
+                <button type="button" id="btnEmptyAdd" class="btn btn-primary btn-sm">+ Thêm mặt hàng</button>
+              </div>
+            </div>`;
+          const rf = document.getElementById('btnResetFilters');
+          if (rf) rf.addEventListener('click', () => {
+            state.searchQuery = ''; state.activeCategory = 'all';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('btnClearSearch').classList.add('hidden');
+            renderCategoryStrip(); renderCatalog();
+          });
+          document.getElementById('btnEmptyAdd').addEventListener('click', () => openItemModal(null, state.searchQuery));
+          return;
+        }
+
+        if (isTable) {
+          el.innerHTML = `
+            <div class="table-card"><div class="table-scroll">
+              <table>
+                <thead><tr><th>Mặt hàng</th><th>Danh mục</th><th class="text-right">Đơn giá</th><th class="text-right" style="width:175px;">Tính tiền</th></tr></thead>
+                <tbody>
+                  ${list.map(it => {
+                    const ln = getBillLine(it.id);
+                    const q = ln ? ln.qty : 0;
+                    const imgSrc = safeImageSrc(it.image);
+                    return `<tr>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          ${imgSrc ? `<button type="button" data-zoom="${it.id}" class="thumb-sm clickable" title="Xem ảnh lớn"><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" loading="lazy" /></button>`
+                                   : `<div class="thumb-sm">${getCategoryIcon(it.category)}</div>`}
+                          <div style="min-width:0;">
+                            <strong>${escapeHtml(it.name)}</strong>
+                            ${it.note ? `<div class="hint" style="margin:2px 0 0">${escapeHtml(it.note)}</div>` : ''}
+                          </div>
+                        </div>
+                      </td>
+                      <td style="font-size:12px;color:var(--muted);white-space:nowrap;">${escapeHtml(getCategoryLabel(it.category))}</td>
+                      <td class="text-right tabular" style="white-space:nowrap;"><strong>${formatVnd(it.price)}</strong> <span class="price-unit">/${escapeHtml(it.unit || 'cái')}</span></td>
+                      <td>
+                        <div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;">
+                          ${q > 0 ? `<div class="stepper accent"><button type="button" data-dec="${ln.id}">−</button><span class="tabular">${q}</span><button type="button" data-inc="${ln.id}">+</button></div>`
+                                  : `<button type="button" data-add="${it.id}" class="btn btn-primary btn-sm">+ Thêm</button>`}
+                          <button type="button" data-edit="${it.id}" class="icon-btn" title="Sửa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                          <button type="button" data-del="${it.id}" class="icon-btn danger" title="Xóa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div></div>`;
+        } else {
+          el.innerHTML = `<div class="grid">${list.map(it => {
+            const ln = getBillLine(it.id);
+            const q = ln ? ln.qty : 0;
+            const imgSrc = safeImageSrc(it.image);
+            return `<article class="card ${q > 0 ? 'in-bill' : ''}">
+              <div class="card-top">
+                ${imgSrc ? `<button type="button" data-zoom="${it.id}" class="thumb-wrap clickable" title="Bấm xem ảnh lớn"><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" loading="lazy" /></button>`
+                         : `<div class="thumb-wrap">${getCategoryIcon(it.category)}</div>`}
+                <div class="card-info">
+                  <div class="card-title-row">
+                    <h3 class="card-title">${escapeHtml(it.name)}</h3>
+                    <div class="card-actions">
+                      <button type="button" data-edit="${it.id}" class="icon-btn" title="Sửa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                      <button type="button" data-del="${it.id}" class="icon-btn danger" title="Xóa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="card-sub">${escapeHtml(getCategoryLabel(it.category))}${it.note ? ` · ${escapeHtml(it.note)}` : ''}</div>
+                </div>
+              </div>
+              <div class="card-bottom">
+                <div><span class="price-main tabular">${formatVnd(it.price)}</span><span class="price-unit"> / ${escapeHtml(it.unit || 'cái')}</span></div>
+                ${q > 0 ? `<div class="stepper accent"><button type="button" data-dec="${ln.id}">−</button><span class="tabular">${q}</span><button type="button" data-inc="${ln.id}">+</button></div>`
+                        : `<button type="button" data-add="${it.id}" class="btn btn-primary btn-sm">+ Tính tiền</button>`}
+              </div>
+            </article>`;
+          }).join('')}</div>`;
+        }
+
+        el.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addItemToBill(b.getAttribute('data-add'))));
+        el.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => updateLineQty(b.getAttribute('data-inc'), 1, false)));
+        el.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => updateLineQty(b.getAttribute('data-dec'), -1, false)));
+        el.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openItemModal(b.getAttribute('data-edit'))));
+        el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteCatalogItem(b.getAttribute('data-del'))));
+        el.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => openLightbox(b.getAttribute('data-zoom'))));
+      }
+
+      function renderCashStatusHtml(totals) {
+        if (!(totals.hasCash && totals.total > 0)) return '';
+        return totals.change >= 0
+          ? `<span style="color:var(--muted)">Tiền thối lại</span><strong class="tabular" style="color:var(--success);font-size:14px;">${formatVnd(totals.change)}</strong>`
+          : `<span style="color:var(--muted)">Còn thiếu</span><strong class="tabular" style="color:var(--error);font-size:14px;">${formatVnd(Math.abs(totals.change))}</strong>`;
+      }
+
+      function buildBillHtml(isSheet) {
+        const t = computeTotals();
+        const lines = !state.bill.lines.length
+          ? `<div class="bill-empty">Chưa có món nào trong phiếu.<br/>Bấm <strong>+ Tính tiền</strong> ở bên cạnh để cộng dồn nhanh.</div>`
+          : state.bill.lines.map(l => {
+              const thumb = getItemImage(l.itemId);
+              return `<div class="bill-line">
+                <div class="bill-line-left">
+                  ${thumb ? `<button type="button" class="thumb-xs" data-bzoom="${l.itemId}" title="Xem ảnh"><img src="${escapeHtml(thumb)}" alt="" /></button>` : ''}
+                  <div class="bill-line-info">
+                    <div class="bill-line-name">${escapeHtml(l.name)}${l.isCustom ? ' <span style="color:var(--muted);font-weight:400">(lẻ)</span>' : ''}</div>
+                    <div class="bill-line-price tabular">${formatVnd(l.price)} / ${escapeHtml(l.unit || 'cái')}</div>
+                  </div>
+                </div>
+                <div class="bill-line-right">
+                  <div class="stepper">
+                    <button type="button" data-bdec="${l.id}">−</button>
+                    <input type="number" min="0" value="${l.qty}" data-bqty="${l.id}" class="tabular" />
+                    <button type="button" data-binc="${l.id}">+</button>
+                  </div>
+                  <div class="bill-line-total tabular">${formatVnd(l.price * l.qty)}</div>
+                  <button type="button" data-brem="${l.id}" class="icon-btn danger" style="width:24px;height:24px;" title="Bỏ món">×</button>
+                </div>
+              </div>`;
+            }).join('');
+
+        const custom = state.customFormOpen ? `
+          <form class="custom-form" data-custom-form="1">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:12px;">Tính nhanh món ngoài sổ</strong>
+              <button type="button" data-toggle-custom="1" class="link-btn" style="color:var(--muted);">Đóng</button>
+            </div>
+            <input name="cname" class="input" type="text" placeholder="Tên món (vd: Pin tiểu)" />
+            <div class="custom-row">
+              <input name="cprice" class="input tabular" type="text" inputmode="numeric" required placeholder="Giá (đ)" />
+              <input name="cqty" class="input tabular" type="number" min="1" value="1" placeholder="SL" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input name="csave" type="checkbox" style="accent-color:var(--primary);" /> Lưu vào sổ
+              </label>
+              <button type="submit" class="btn btn-primary btn-sm">Cộng vào</button>
+            </div>
+          </form>` : `
+          <div class="custom-bar">
+            <button type="button" data-toggle-custom="1" class="link-btn">+ Thêm nhanh món ngoài sổ</button>
+          </div>`;
+
+        return `
+          <div class="bill-head">
+            <h2>Phiếu tính tiền <span class="pill-count tabular">${t.totalQty}</span></h2>
+            <div style="display:flex;align-items:center;gap:4px;">
+              ${state.bill.lines.length ? '<button type="button" data-bill-clear="1" class="link-btn" style="color:var(--error);margin-right:4px;">Xóa hết</button>' : ''}
+              ${isSheet ? '<button type="button" data-close-sheet="1" class="icon-btn" aria-label="Đóng">×</button>' : ''}
+            </div>
+          </div>
+          <div class="bill-body">${lines}</div>
+          ${custom}
+          <div class="bill-foot">
+            <div class="sum-row"><span>Tạm tính (${t.lineCount} loại · ${t.totalQty} món)</span><strong class="tabular">${formatVnd(t.subtotal)}</strong></div>
+            <div class="sum-row">
+              <span>Giảm giá</span>
+              <div class="inline-ctrl">
+                <select data-discount-type="1" class="select">
+                  <option value="none" ${state.bill.discountType === 'none' ? 'selected' : ''}>Không</option>
+                  <option value="percent" ${state.bill.discountType === 'percent' ? 'selected' : ''}>Theo %</option>
+                  <option value="amount" ${state.bill.discountType === 'amount' ? 'selected' : ''}>Theo ₫</option>
+                </select>
+                ${state.bill.discountType !== 'none' ? `<input data-discount-val="1" class="input tabular" style="width:82px;text-align:right;font-weight:700;" type="number" min="0" value="${state.bill.discountValue || ''}" placeholder="${state.bill.discountType === 'percent' ? '0' : '10000'}" />` : ''}
+              </div>
+            </div>
+            ${t.discountAmount > 0 ? `<div class="sum-row"><span>Đã giảm</span><strong class="tabular" style="color:var(--success)">−${formatVnd(t.discountAmount)}</strong></div>` : ''}
+            <div class="total-row"><span class="total-label">Tổng cộng</span><span class="total-value tabular">${formatVnd(t.total)}</span></div>
+            ${t.total > 0 ? `
+              <div class="sum-row">
+                <span>Khách đưa</span>
+                <input data-cash-input="1" class="input tabular" style="width:130px;text-align:right;font-weight:700;padding:5px 9px;font-size:12px;" type="text" inputmode="numeric" value="${escapeHtml(state.bill.cashGiven || '')}" placeholder="Nhập số tiền..." />
+              </div>
+              <div class="cash-presets">
+                <button type="button" class="chip-btn" data-cash-preset="${t.total}">Vừa đủ</button>
+                <button type="button" class="chip-btn tabular" data-cash-preset="100000">100k</button>
+                <button type="button" class="chip-btn tabular" data-cash-preset="200000">200k</button>
+                <button type="button" class="chip-btn tabular" data-cash-preset="500000">500k</button>
+              </div>
+              <div class="sum-row" data-cash-status="1">${renderCashStatusHtml(t)}</div>
+            ` : ''}
+            <div class="bill-actions">
+              <button type="button" data-bill-copy="1" class="btn btn-primary btn-sm" ${!state.bill.lines.length ? 'disabled' : ''}>Sao chép</button>
+              <button type="button" data-bill-save="1" class="btn btn-secondary btn-sm" ${!state.bill.lines.length ? 'disabled' : ''}>Lưu phiếu</button>
+              <button type="button" data-bill-print="1" class="btn btn-secondary btn-sm" ${!state.bill.lines.length ? 'disabled' : ''}>In phiếu</button>
+            </div>
+          </div>`;
+      }
+
+      function bindBill(root) {
+        root.querySelectorAll('[data-bdec]').forEach(b => b.addEventListener('click', () => updateLineQty(b.getAttribute('data-bdec'), -1, false)));
+        root.querySelectorAll('[data-binc]').forEach(b => b.addEventListener('click', () => updateLineQty(b.getAttribute('data-binc'), 1, false)));
+        root.querySelectorAll('[data-bqty]').forEach(i => i.addEventListener('change', () => updateLineQty(i.getAttribute('data-bqty'), i.value, true)));
+        root.querySelectorAll('[data-brem]').forEach(b => b.addEventListener('click', () => removeLine(b.getAttribute('data-brem'))));
+        root.querySelectorAll('[data-bzoom]').forEach(b => b.addEventListener('click', () => openLightbox(b.getAttribute('data-bzoom'))));
+        const clr = root.querySelector('[data-bill-clear]'); if (clr) clr.addEventListener('click', clearBill);
+        const cls = root.querySelector('[data-close-sheet]'); if (cls) cls.addEventListener('click', () => document.getElementById('mobileBillModal').classList.add('hidden'));
+        root.querySelectorAll('[data-toggle-custom]').forEach(b => b.addEventListener('click', () => { state.customFormOpen = !state.customFormOpen; renderBill(); }));
+        const cf = root.querySelector('[data-custom-form]');
+        if (cf) cf.addEventListener('submit', e => {
+          e.preventDefault();
+          const name = cf.elements.cname.value.trim() || 'Món lẻ ngoài sổ';
+          const price = parsePriceInput(cf.elements.cprice.value);
+          const qty = Math.max(1, Number(cf.elements.cqty.value) || 1);
+          const save = cf.elements.csave.checked;
+          if (price <= 0) { showToast('Vui lòng nhập giá lớn hơn 0'); return; }
+          let linkedId = null;
+          if (save) {
+            const now = Date.now();
+            const ni = { id: 'i_' + now + '_' + Math.random().toString(36).slice(2, 6), name, category: 'other', unit: 'cái', price, note: 'Thêm nhanh từ phiếu', image: '', createdAt: now, updatedAt: now };
+            state.items.unshift(ni); persistItems(); pushSingleItem(ni, false); linkedId = ni.id;
+          }
+          state.bill.lines.push({ id: 'ln_' + Date.now(), itemId: linkedId, name, unit: 'cái', price, qty, isCustom: !linkedId });
+          state.customFormOpen = false; persistBill(); renderAll();
+          showToast(save ? 'Đã lưu món mới và cộng vào phiếu' : 'Đã thêm món ngoài sổ vào phiếu');
+        });
+        const dt = root.querySelector('[data-discount-type]');
+        if (dt) dt.addEventListener('change', () => { state.bill.discountType = dt.value; if (dt.value === 'none') state.bill.discountValue = 0; persistBill(); renderBill(); });
+        const dv = root.querySelector('[data-discount-val]');
+        if (dv) dv.addEventListener('input', () => { state.bill.discountValue = Math.max(0, Number(dv.value) || 0); persistBill(); renderBill(root.id); });
+        const ci = root.querySelector('[data-cash-input]');
+        if (ci) {
+          ci.addEventListener('input', () => {
+            state.bill.cashGiven = ci.value; persistBill();
+            const st = root.querySelector('[data-cash-status]');
+            if (st) st.innerHTML = renderCashStatusHtml(computeTotals());
+          });
+          ci.addEventListener('blur', () => { const v = parsePriceInput(ci.value); state.bill.cashGiven = v > 0 ? formatPlainNum(v) : ''; persistBill(); renderBill(); });
+          ci.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ci.blur(); } });
+        }
+        root.querySelectorAll('[data-cash-preset]').forEach(b => b.addEventListener('click', () => {
+          const v = Number(b.getAttribute('data-cash-preset')) || 0;
+          state.bill.cashGiven = v > 0 ? formatPlainNum(v) : ''; persistBill(); renderBill();
+        }));
+        const cp = root.querySelector('[data-bill-copy]'); if (cp) cp.addEventListener('click', copyBillText);
+        const sv = root.querySelector('[data-bill-save]'); if (sv) sv.addEventListener('click', saveHistory);
+        const pr = root.querySelector('[data-bill-print]'); if (pr) pr.addEventListener('click', printBill);
+      }
+
+      function renderBill(focusSlotId) {
+        const t = computeTotals();
+        document.getElementById('mobileBadge').textContent = String(t.totalQty);
+        document.getElementById('mobileTotal').textContent = formatVnd(t.total);
+        const ds = document.getElementById('desktopBillSlot');
+        ds.innerHTML = buildBillHtml(false); bindBill(ds);
+        const mm = document.getElementById('mobileBillModal');
+        if (!mm.classList.contains('hidden')) {
+          const ms = document.getElementById('mobileBillSlot');
+          ms.innerHTML = buildBillHtml(true); bindBill(ms);
+        }
+        if (focusSlotId) {
+          const inp = document.getElementById(focusSlotId)?.querySelector('[data-discount-val]');
+          if (inp) { inp.focus(); inp.selectionStart = inp.selectionEnd = inp.value.length; }
+        }
+      }
+
+      function renderAll() {
+        renderCategoryStrip();
+        renderCatalog();
+        renderBill();
+        document.getElementById('historyCountMenu').textContent = String(state.history.length);
+      }
+
+      // ================= COPY / PRINT / HISTORY =================
+      function copyBillText() {
+        if (!state.bill.lines.length) return;
+        const t = computeTotals();
+        const lines = ['TIỆM GIA DỤNG NHÀ MÌNH', `Ngày: ${new Date().toLocaleString('vi-VN')}`, '----------------------------'];
+        state.bill.lines.forEach(l => lines.push(`${l.name} (${l.qty} ${l.unit || 'cái'} × ${formatVnd(l.price)}) = ${formatVnd(l.qty * l.price)}`));
+        lines.push('----------------------------', `Tạm tính: ${formatVnd(t.subtotal)}`);
+        if (t.discountAmount > 0) lines.push(`Giảm giá: -${formatVnd(t.discountAmount)}`);
+        lines.push(`TỔNG CỘNG: ${formatVnd(t.total)}`);
+        if (t.hasCash && t.cashVal > 0) { lines.push(`Khách đưa: ${formatVnd(t.cashVal)}`); if (t.change >= 0) lines.push(`Tiền thối: ${formatVnd(t.change)}`); }
+        lines.push('Cảm ơn đã ủng hộ gia đình!');
+        const txt = lines.join('\n');
+        const ok = () => showToast('Đã sao chép hóa đơn — dán gửi Zalo được ngay');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(() => fallbackCopy(txt, ok));
+        else fallbackCopy(txt, ok);
+      }
+      function fallbackCopy(txt, ok) {
+        const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); ok();
+      }
+
+      function printBill() {
+        if (!state.bill.lines.length) return;
+        const t = computeTotals();
+        document.getElementById('printReceipt').innerHTML = `
+          <div style="max-width:360px;margin:0 auto;font-size:13px;line-height:1.5;">
+            <h2 style="text-align:center;margin:0 0 4px;">TIỆM GIA DỤNG NHÀ MÌNH</h2>
+            <p style="text-align:center;margin:0 0 14px;color:#555;font-size:12px;">${escapeHtml(new Date().toLocaleString('vi-VN'))}</p>
+            <table style="width:100%;border-collapse:collapse;border-top:1px dashed #333;border-bottom:1px dashed #333;margin-bottom:10px;min-width:0;">
+              <tbody>${state.bill.lines.map(l => `<tr><td style="padding:5px 0;"><strong>${escapeHtml(l.name)}</strong><div style="font-size:11px;color:#555;">${l.qty} ${escapeHtml(l.unit || 'cái')} × ${formatVnd(l.price)}</div></td><td style="padding:5px 0;text-align:right;font-weight:700;">${formatVnd(l.qty * l.price)}</td></tr>`).join('')}</tbody>
+            </table>
+            <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Tạm tính</span><span>${formatVnd(t.subtotal)}</span></div>
+            ${t.discountAmount > 0 ? `<div style="display:flex;justify-content:space-between;font-size:12px;"><span>Giảm giá</span><span>-${formatVnd(t.discountAmount)}</span></div>` : ''}
+            <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-top:8px;padding-top:6px;border-top:1px solid #333;"><span>TỔNG CỘNG</span><span>${formatVnd(t.total)}</span></div>
+            ${t.hasCash && t.cashVal > 0 ? `<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px;"><span>Khách đưa</span><span>${formatVnd(t.cashVal)}</span></div><div style="display:flex;justify-content:space-between;font-size:12px;"><span>${t.change >= 0 ? 'Tiền thối lại' : 'Còn thiếu'}</span><span>${formatVnd(Math.abs(t.change))}</span></div>` : ''}
+            <p style="text-align:center;margin-top:18px;font-size:12px;color:#555;">Cảm ơn quý khách!</p>
+          </div>`;
+        window.print();
+      }
+
+      function saveHistory() {
+        if (!state.bill.lines.length) return;
+        const t = computeTotals();
+        const now = Date.now();
+        const entry = { id: 'h_' + now + '_' + Math.random().toString(36).slice(2, 5), createdAt: now, updatedAt: now, lines: JSON.parse(JSON.stringify(state.bill.lines)), subtotal: t.subtotal, discountAmount: t.discountAmount, total: t.total, totalQty: t.totalQty };
+        state.history.unshift(entry);
+        if (state.history.length > 50) state.history = state.history.slice(0, 50);
+        persistHistory(); pushSingleBill(entry, false); renderAll(); showToast('Đã lưu phiếu vào Lịch sử');
+      }
+
+      function openHistoryModal() {
+        const list = document.getElementById('historyList');
+        if (!state.history.length) {
+          list.innerHTML = '<p style="text-align:center;color:var(--muted);padding:32px 0;font-size:13px;">Chưa có phiếu nào được lưu. Khi tính tiền xong, bấm <strong>Lưu phiếu</strong> để giữ lại xem sau.</p>';
+        } else {
+          list.innerHTML = state.history.map(h => `
+            <div class="history-card">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <div><strong style="font-size:12px;">${new Date(h.createdAt).toLocaleString('vi-VN')}</strong><div class="hint" style="margin:0">${h.lines.length} loại · ${h.totalQty} món</div></div>
+                <strong class="tabular" style="color:var(--primary);font-size:15px;">${formatVnd(h.total)}</strong>
+              </div>
+              <div style="font-size:12px;color:var(--muted);">${h.lines.map(l => `${escapeHtml(l.name)} ×${l.qty}`).join(', ')}</div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" data-hload="${h.id}" class="btn btn-secondary btn-sm">Mở lại phiếu</button>
+                <button type="button" data-hdel="${h.id}" class="link-btn" style="color:var(--error);">Xóa</button>
+              </div>
+            </div>`).join('');
+          list.querySelectorAll('[data-hload]').forEach(b => b.addEventListener('click', () => {
+            const e = state.history.find(x => x.id === b.getAttribute('data-hload')); if (!e) return;
+            state.bill = { lines: JSON.parse(JSON.stringify(e.lines)), discountType: e.discountAmount > 0 ? 'amount' : 'none', discountValue: e.discountAmount || 0, cashGiven: '' };
+            persistBill(); document.getElementById('historyModal').classList.add('hidden'); renderAll(); showToast('Đã nạp lại phiếu cũ');
+          }));
+          list.querySelectorAll('[data-hdel]').forEach(b => b.addEventListener('click', () => {
+            const hid = b.getAttribute('data-hdel');
+            const target = state.history.find(x => x.id === hid);
+            state.history = state.history.filter(x => x.id !== hid);
+            state.deletedBills[hid] = Date.now();
+            persistHistory();
+            if (target) pushSingleBill({ ...target, updatedAt: Date.now() }, true);
+            openHistoryModal(); document.getElementById('historyCountMenu').textContent = String(state.history.length);
+          }));
+        }
+        document.getElementById('historyModal').classList.remove('hidden');
+      }
+
+      // ================= ADD / EDIT MODAL =================
+      function openItemModal(itemId, prefillName) {
+        document.getElementById('itemFormError').classList.add('hidden');
+        document.getElementById('imgUrlRow').classList.add('hidden');
+        document.getElementById('itemImgUrlInput').value = '';
+        pendingImageBlob = null;
+        const wrap = document.getElementById('addToBillCheckWrap');
+
+        if (itemId) {
+          const it = state.items.find(x => x.id === itemId); if (!it) return;
+          document.getElementById('itemModalTitle').textContent = 'Sửa mặt hàng';
+          document.getElementById('editItemId').value = it.id;
+          document.getElementById('itemName').value = it.name;
+          document.getElementById('itemPrice').value = formatPlainNum(it.price);
+          document.getElementById('pricePreview').textContent = 'Hiển thị: ' + formatVnd(it.price);
+          document.getElementById('itemUnit').value = it.unit || 'cái';
+          document.getElementById('itemCategory').value = it.category || 'other';
+          document.getElementById('itemNote').value = it.note || '';
+          pendingImageValue = safeImageSrc(it.image);
+          setItemModalImage(pendingImageValue, pendingImageValue ? 'Ảnh hiện tại của mặt hàng.' : 'Tự động nén gọn để tải nhanh trên điện thoại.');
+          wrap.classList.add('hidden'); document.getElementById('addToBillAfterSave').checked = false;
+        } else {
+          document.getElementById('itemModalTitle').textContent = 'Thêm mặt hàng mới';
+          document.getElementById('editItemId').value = '';
+          document.getElementById('itemName').value = (prefillName || '').trim();
+          document.getElementById('itemPrice').value = '';
+          document.getElementById('pricePreview').textContent = 'Hiển thị: 0 ₫';
+          document.getElementById('itemUnit').value = 'cái';
+          document.getElementById('itemCategory').value = state.activeCategory !== 'all' ? state.activeCategory : 'kitchen';
+          document.getElementById('itemNote').value = '';
+          pendingImageValue = '';
+          setItemModalImage('', 'Tự động nén gọn để tải nhanh trên điện thoại.');
+          wrap.classList.remove('hidden'); document.getElementById('addToBillAfterSave').checked = false;
+        }
+        document.getElementById('itemModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('itemName').focus(), 40);
+      }
+      const closeItemModal = () => document.getElementById('itemModal').classList.add('hidden');
+
+      function deleteCatalogItem(id) {
+        const idx = state.items.findIndex(x => x.id === id); if (idx === -1) return;
+        const removed = state.items[idx];
+        const delTime = Date.now();
+        state.items.splice(idx, 1);
+        state.deletedItems[id] = delTime;
+        persistItems();
+        pushSingleItem({ ...removed, updatedAt: delTime }, true);
+        renderAll();
+        showToast(`Đã xóa "${removed.name}"`, () => {
+          const restored = { ...removed, updatedAt: Date.now() };
+          delete state.deletedItems[id];
+          state.items.splice(idx, 0, restored);
+          persistItems();
+          pushSingleItem(restored, false);
+          renderAll();
+        });
+      }
+
+      // ================= WIRE EVENTS =================
+      document.getElementById('itemCategory').innerHTML = CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
+      document.getElementById('btnTheme').addEventListener('click', () => { state.prefs.theme = state.prefs.theme === 'dark' ? 'light' : 'dark'; persistPrefs(); applyTheme(); });
+      document.getElementById('btnAddItem').addEventListener('click', () => openItemModal(null));
+      document.getElementById('btnCloseItemModal').addEventListener('click', closeItemModal);
+      document.getElementById('btnCancelItemModal').addEventListener('click', closeItemModal);
+      document.getElementById('itemModalBackdrop').addEventListener('click', closeItemModal);
+
+      // Image picker events
+      document.getElementById('btnPickPhoto').addEventListener('click', () => document.getElementById('itemPhotoInput').click());
+      document.getElementById('itemPhotoInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0]; if (!file) return;
+        document.getElementById('imgHint').textContent = 'Đang nén ảnh cho gọn...';
+        try {
+          const { dataUrl, blob, sizeKb } = await compressImageFile(file);
+          pendingImageValue = dataUrl;
+          pendingImageBlob = blob;
+          setItemModalImage(dataUrl, `Đã nén gọn: ~${sizeKb} KB (tải nhanh trên 4G)`);
+        } catch (err) {
+          document.getElementById('imgHint').textContent = err.message || 'Không đọc được ảnh.';
+        }
+        e.target.value = '';
+      });
+      document.getElementById('btnToggleImgUrl').addEventListener('click', () => {
+        const row = document.getElementById('imgUrlRow');
+        row.classList.toggle('hidden');
+        if (!row.classList.contains('hidden')) document.getElementById('itemImgUrlInput').focus();
+      });
+      document.getElementById('btnApplyImgUrl').addEventListener('click', () => {
+        const url = document.getElementById('itemImgUrlInput').value.trim();
+        if (!url.startsWith('http://') && !url.startsWith('https://')) {
+          document.getElementById('imgHint').textContent = 'Link ảnh cần bắt đầu bằng https:// hoặc http://';
+          return;
+        }
+        pendingImageValue = url;
+        pendingImageBlob = null;
+        setItemModalImage(url, 'Đang dùng ảnh từ đường link.');
+        document.getElementById('imgUrlRow').classList.add('hidden');
+      });
+      document.getElementById('btnRemovePhoto').addEventListener('click', () => {
+        pendingImageValue = '';
+        pendingImageBlob = null;
+        setItemModalImage('', 'Đã gỡ ảnh.');
+      });
+
+      document.getElementById('itemPrice').addEventListener('input', e => { document.getElementById('pricePreview').textContent = 'Hiển thị: ' + formatVnd(parsePriceInput(e.target.value)); });
+      document.getElementById('itemPrice').addEventListener('blur', e => { const v = parsePriceInput(e.target.value); e.target.value = v > 0 ? formatPlainNum(v) : ''; });
+
+      document.getElementById('itemForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const err = document.getElementById('itemFormError');
+        const saveBtn = document.getElementById('btnSaveItem');
+        const id = document.getElementById('editItemId').value;
+        const name = document.getElementById('itemName').value.trim();
+        const price = parsePriceInput(document.getElementById('itemPrice').value);
+        const unit = document.getElementById('itemUnit').value.trim() || 'cái';
+        const category = document.getElementById('itemCategory').value || 'other';
+        const note = document.getElementById('itemNote').value.trim();
+        if (!name || price <= 0) { err.textContent = !name ? 'Vui lòng nhập tên mặt hàng.' : 'Vui lòng nhập giá tiền lớn hơn 0.'; err.classList.remove('hidden'); return; }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Đang lưu...';
+        const now = Date.now();
+        const targetId = id || ('i_' + now + '_' + Math.random().toString(36).slice(2, 6));
+        let finalImage = pendingImageValue;
+        if (pendingImageBlob && isCloudReady() && state.sync.useStorage) {
+          const uploadedUrl = await uploadImageToStorageIfEnabled(targetId, pendingImageBlob);
+          if (uploadedUrl) finalImage = uploadedUrl;
+        }
+
+        if (id) {
+          const it = state.items.find(x => x.id === id);
+          if (it) {
+            it.name = name; it.price = price; it.unit = unit; it.category = category; it.note = note; it.image = finalImage; it.updatedAt = now;
+            state.bill.lines.forEach(l => { if (l.itemId === id) { l.name = name; l.price = price; l.unit = unit; } });
+            persistItems(); persistBill(); pushSingleItem(it, false);
+            showToast(`Đã cập nhật "${name}"`);
+          }
+        } else {
+          const ni = { id: targetId, name, price, unit, category, note, image: finalImage, createdAt: now, updatedAt: now };
+          state.items.unshift(ni); persistItems(); pushSingleItem(ni, false);
+          if (document.getElementById('addToBillAfterSave').checked) addItemToBill(ni.id);
+          showToast(`Đã thêm "${name}"`);
+        }
+
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Lưu mặt hàng';
+        closeItemModal(); renderAll();
+      });
+
+      // Search / Sort / View
+      const searchInput = document.getElementById('searchInput');
+      const clearSearch = document.getElementById('btnClearSearch');
+      searchInput.addEventListener('input', () => { state.searchQuery = searchInput.value; clearSearch.classList.toggle('hidden', !state.searchQuery); renderCatalog(); });
+      clearSearch.addEventListener('click', () => { state.searchQuery = ''; searchInput.value = ''; clearSearch.classList.add('hidden'); searchInput.focus(); renderCatalog(); });
+      const sortSel = document.getElementById('sortSelect');
+      sortSel.value = state.prefs.sort || 'name';
+      sortSel.addEventListener('change', () => { state.prefs.sort = sortSel.value; persistPrefs(); renderCatalog(); });
+      document.getElementById('viewGrid').addEventListener('click', () => { state.prefs.view = 'grid'; persistPrefs(); renderCatalog(); });
+      document.getElementById('viewTable').addEventListener('click', () => { state.prefs.view = 'table'; persistPrefs(); renderCatalog(); });
+
+      // Sync Modal Events
+      function openSyncModal() {
+        document.getElementById('syncError').classList.add('hidden');
+        document.getElementById('syncFamily').value = state.sync.familyCode || 'nha-minh';
+        document.getElementById('syncUrl').value = state.sync.url || '';
+        document.getElementById('syncKey').value = state.sync.key || '';
+        document.getElementById('syncUseStorage').checked = Boolean(state.sync.useStorage);
+        updateSyncModalInfo();
+        document.getElementById('syncModal').classList.remove('hidden');
+      }
+      const closeSyncModal = () => document.getElementById('syncModal').classList.add('hidden');
+      document.getElementById('btnSync').addEventListener('click', openSyncModal);
+      document.getElementById('btnMenuSync').addEventListener('click', () => { dm.classList.add('hidden'); openSyncModal(); });
+      document.getElementById('btnCloseSync').addEventListener('click', closeSyncModal);
+      document.getElementById('btnCancelSync').addEventListener('click', closeSyncModal);
+      document.getElementById('syncBackdrop').addEventListener('click', closeSyncModal);
+
+      document.getElementById('syncForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const err = document.getElementById('syncError');
+        err.classList.add('hidden');
+        const url = document.getElementById('syncUrl').value.trim().replace(/\/+$/, '');
+        const key = document.getElementById('syncKey').value.trim();
+        const familyCode = sanitizeFamilyCode(document.getElementById('syncFamily').value);
+        const useStorage = document.getElementById('syncUseStorage').checked;
+        if (!url || !key) {
+          err.textContent = 'Vui lòng nhập đầy đủ Supabase Project URL và Anon Key.';
+          err.classList.remove('hidden');
+          return;
+        }
+        state.sync = { enabled: true, url, key, familyCode, useStorage, lastSyncedAt: state.sync.lastSyncedAt || 0 };
+        persistSync();
+        const ok = await syncWithCloud({ silent: false });
+        if (ok) { startPolling(); showToast('Đã kết nối đồng bộ thành công!'); }
+        else { err.textContent = state.syncMessage; err.classList.remove('hidden'); }
+      });
+
+      document.getElementById('btnSyncNow').addEventListener('click', () => syncWithCloud({ silent: false }));
+      document.getElementById('btnPushAll').addEventListener('click', async () => {
+        const ok = await syncWithCloud({ silent: false, pushAll: true });
+        if (ok) showToast('Đã đẩy toàn bộ dữ liệu máy này lên đám mây');
+      });
+      document.getElementById('btnCopySyncLink').addEventListener('click', () => {
+        const cfg = JSON.stringify({ url: state.sync.url, key: state.sync.key, familyCode: state.sync.familyCode, useStorage: state.sync.useStorage });
+        const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(cfg))));
+        const link = `${window.location.origin}${window.location.pathname}#sync=${encoded}`;
+        const ok = () => showToast('Đã chép link nối nhanh — gửi vào nhóm Zalo gia đình nhé!');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok).catch(() => fallbackCopy(link, ok));
+        else fallbackCopy(link, ok);
+      });
+      document.getElementById('btnDisconnectSync').addEventListener('click', () => {
+        openConfirm('Ngắt kết nối đồng bộ?', 'Dữ liệu hiện có vẫn giữ nguyên trên máy này, chỉ ngừng đồng bộ tự động với các máy khác.', () => {
+          state.sync.enabled = false;
+          persistSync();
+          if (pollTimer) clearInterval(pollTimer);
+          setSyncStatus('local', 'Đang lưu trên máy này');
+          showToast('Đã chuyển về chế độ lưu trên máy');
+        });
+      });
+
+      // Data menu & Export/Import
+      const dm = document.getElementById('dataMenu');
+      const dmBtn = document.getElementById('btnDataMenu');
+      dmBtn.addEventListener('click', e => { e.stopPropagation(); dmBtn.setAttribute('aria-expanded', String(!dm.classList.toggle('hidden'))); });
+      document.addEventListener('click', e => { if (!document.getElementById('dataMenuWrap').contains(e.target)) { dm.classList.add('hidden'); dmBtn.setAttribute('aria-expanded', 'false'); } });
+
+      function downloadFile(name, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        dm.classList.add('hidden');
+        downloadFile('bang-gia-gia-dung.json', JSON.stringify({ app: 'tiem-gia-dung-nha-minh', exportedAt: new Date().toISOString(), items: state.items, history: state.history }, null, 2), 'application/json;charset=utf-8');
+        showToast('Đã xuất file sao lưu kèm ảnh (.json)');
+      });
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        dm.classList.add('hidden');
+        const rows = [['Tên mặt hàng', 'Danh mục', 'Đơn vị tính', 'Giá bán (VNĐ)', 'Ghi chú', 'Hình ảnh']];
+        state.items.forEach(it => rows.push([it.name, getCategoryLabel(it.category), it.unit || 'cái', String(it.price), it.note || '', it.image && it.image.startsWith('http') ? it.image : (it.image ? 'Có ảnh đính kèm' : '')]));
+        const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+        downloadFile('bang-gia-gia-dung.csv', csv, 'text/csv;charset=utf-8');
+        showToast('Đã xuất bảng giá Excel (.csv)');
+      });
+      document.getElementById('btnImportJson').addEventListener('click', () => { dm.classList.add('hidden'); document.getElementById('importFileInput').click(); });
+      document.getElementById('importFileInput').addEventListener('change', e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result));
+            const arr = Array.isArray(p) ? p : (Array.isArray(p.items) ? p.items : null);
+            if (!arr) throw new Error('bad');
+            openConfirm('Nhập dữ liệu sao lưu?', `File chứa ${arr.length} mặt hàng. Thao tác này sẽ thay thế danh sách hiện tại trên máy.`, () => {
+              const now = Date.now();
+              state.items = arr.filter(it => it && it.name && Number(it.price) > 0).map((it, i) => ({
+                id: it.id || ('imp_' + now + '_' + i), name: String(it.name),
+                category: CATEGORIES.some(c => c.id === it.category && c.id !== 'all') ? it.category : 'other',
+                unit: it.unit ? String(it.unit) : 'cái', price: Math.round(Number(it.price) || 0),
+                note: it.note ? String(it.note) : '', image: safeImageSrc(it.image || it.image_url),
+                createdAt: it.createdAt || now, updatedAt: now
+              }));
+              if (Array.isArray(p.history)) { state.history = p.history; persistHistory(); }
+              persistItems(); renderAll();
+              if (isCloudReady()) syncWithCloud({ silent: true, pushAll: true });
+              showToast(`Đã nhập ${state.items.length} mặt hàng`);
+            });
+          } catch (err) { showToast('File không hợp lệ — hãy chọn đúng file .json đã sao lưu'); }
+        };
+        r.readAsText(f, 'utf-8'); e.target.value = '';
+      });
+
+      document.getElementById('btnOpenHistory').addEventListener('click', () => { dm.classList.add('hidden'); openHistoryModal(); });
+      document.getElementById('btnCloseHistory').addEventListener('click', () => document.getElementById('historyModal').classList.add('hidden'));
+      document.getElementById('historyBackdrop').addEventListener('click', () => document.getElementById('historyModal').classList.add('hidden'));
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        dm.classList.add('hidden');
+        openConfirm('Khôi phục danh sách mẫu?', 'Danh sách mặt hàng hiện tại sẽ được thay bằng 14 món đồ gia dụng mẫu ban đầu.', () => {
+          const now = Date.now();
+          state.items = DEFAULT_ITEMS.map(x => ({ ...x, updatedAt: now }));
+          state.deletedItems = {};
+          persistItems(); renderAll();
+          if (isCloudReady()) syncWithCloud({ silent: true, pushAll: true });
+          showToast('Đã khôi phục 14 mặt hàng mẫu');
+        });
+      });
+
+      document.getElementById('btnOpenMobileBill').addEventListener('click', () => { document.getElementById('mobileBillModal').classList.remove('hidden'); renderBill(); });
+      document.getElementById('mobileBillBackdrop').addEventListener('click', () => document.getElementById('mobileBillModal').classList.add('hidden'));
+
+      window.addEventListener('focus', () => { if (isCloudReady()) syncWithCloud({ silent: true }); });
+      window.addEventListener('online', () => { if (isCloudReady()) syncWithCloud({ silent: true }); });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { e.preventDefault(); searchInput.focus(); }
+        else if (e.key === 'Escape') {
+          closeItemModal(); closeConfirm(); closeLightbox(); closeSyncModal();
+          document.getElementById('historyModal').classList.add('hidden');
+          document.getElementById('mobileBillModal').classList.add('hidden');
+          dm.classList.add('hidden');
+        }
+      });
+
+      // Boot
+      renderAll();
+      if (isCloudReady()) {
+        setSyncStatus('syncing', 'Đang kết nối...');
+        syncWithCloud({ silent: true }).then(ok => {
+          startPolling();
+          if (importedFromHash && ok) showToast('Đã tự động kết nối bảng giá gia đình!');
+        });
+      } else {
+        setSyncStatus('local', 'Đang lưu trên máy này');
+      }
+    })();
+  </script>
+</body>
+</html>
